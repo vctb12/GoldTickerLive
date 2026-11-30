@@ -5,14 +5,14 @@
   "source_type": "spot_reference",
   "raw_symbol": "XAU",
   "quote_currency": "USD",
-  "xau_usd_per_oz": 3683.05,
-  "usd_per_gram_24k": 118.412809,
-  "aed_per_gram_24k": 434.871,
+  "xau_usd_per_oz": 3675.2,
+  "usd_per_gram_24k": 118.160422,
+  "aed_per_gram_24k": 433.9442,
   "aed_peg": 3.6725,
-  "timestamp_utc": "2026-11-30T12:00:00Z",
+  "timestamp_utc": "2026-11-30T12:06:00Z",
   "timestamp_source": "provider",
-  "fetched_at_utc": "2026-11-30T12:00:22Z",
-  "freshness_seconds": 22,
+  "fetched_at_utc": "2026-11-30T12:06:18Z",
+  "freshness_seconds": 18,
   "max_freshness_seconds": 900,
   "is_fresh": true,
   "is_fallback": false,
@@ -23,21 +23,21 @@
   "raw_provider_confidence": null,
   "notes": "gold-api.com spot/reference price. Monitored with provider fallback.",
   "source": "gold_api_com",
-  "source_updated_at_gmt": "30-11-2026 12:00:00 pm",
+  "source_updated_at_gmt": "30-11-2026 12:06:00 pm",
   "gold": {
-    "ounce_usd": 3683.05,
-    "ounce_aed": 13526.0,
-    "gram_aed": 434.87,
+    "ounce_usd": 3675.2,
+    "ounce_aed": 13497.17,
+    "gram_aed": 433.94,
     "day_low_usd": null,
     "day_high_usd": null,
-    "ask_usd": 3683.05,
-    "bid_usd": 3683.05
+    "ask_usd": 3675.2,
+    "bid_usd": 3675.2
   },
   "karats_aed_per_gram": {
-    "24k": 434.87,
-    "22k": 398.63,
-    "21k": 380.51,
-    "18k": 326.15
+    "24k": 433.94,
+    "22k": 397.78,
+    "21k": 379.7,
+    "18k": 325.46
   },
   "status": "ok"
 }
