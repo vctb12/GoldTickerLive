@@ -8,13 +8,13 @@
   "currency": "USD",
   "groupBy": "day",
   "aggregation": "daily-average",
-  "retrievedAt": "2026-11-29T02:48:23.669Z",
-  "generatedAt": "2026-11-29T02:48:23.669Z",
+  "retrievedAt": "2026-11-30T02:48:23.132Z",
+  "generatedAt": "2026-11-30T02:48:23.132Z",
   "request": {
-    "startTimestamp": 1761436800,
-    "endTimestamp": 1795996799,
-    "startDate": "2025-10-26",
-    "endDate": "2026-11-29",
+    "startTimestamp": 1761523200,
+    "endTimestamp": 1796083199,
+    "startDate": "2025-10-27",
+    "endDate": "2026-11-30",
     "timestampUnit": "seconds"
   },
   "providerResponseRecordCount": 400,
@@ -31,43 +31,39 @@
     "implausible_price": 0,
     "invalid_row": 0
   },
-  "rawResponseSha256": "246e794446a7f7cb6a2b515a24497fb113d8f83554c45474cbee2fc468e5087c",
-  "normalizedRecordsSha256": "3fa5a414bca0d6ed81c3edccb404f3dcc7d404bdc32c6c0ffce44e2ae8513cc6",
+  "rawResponseSha256": "00641433f54856a56b246dd9ae9d925aae67484d1f91fc78e5adb95b7bf66593",
+  "normalizedRecordsSha256": "af72dc9d3c53b99e506e180e38ab3d0b5bb2646a43ff137518a5e15763fda78d",
   "workflow": {
     "repository": "vctb12/GoldTickerLive",
-    "runId": "46217427930",
+    "runId": "46343071966",
     "runAttempt": "1",
-    "commitSha": "4a5bbe91b17a5fb218956faf058b893eb0bfefc6",
+    "commitSha": "31e8923f527dc10a536678f5fc0afd7a887b2bf7",
     "ref": "refs/heads/main"
   },
   "normalizerVersion": "1.1.0",
   "authenticity": {
-    "unchangedConsecutive": 2,
+    "unchangedConsecutive": 1,
     "maxUnchangedRun": 2,
     "maxMonotonicUp": 13,
     "maxMonotonicDown": 8,
-    "maxRepeatedDelta": 2,
-    "dailyReturnStdDev": 55.4786,
-    "uniqueValueRatio": 0.995,
-    "weekendRecordCount": 115,
+    "maxRepeatedDelta": 1,
+    "dailyReturnStdDev": 55.3942,
+    "uniqueValueRatio": 0.9975,
+    "weekendRecordCount": 114,
     "maxAbsoluteDailyReturn": 386.7211,
     "minAbsoluteNonZeroDailyReturn": 0.0072,
     "dominantDecimalSuffix": {
       "suffix": "",
-      "count": 11
+      "count": 10
     }
   },
   "coverage": {
-    "start": "2025-10-26",
-    "end": "2026-11-29",
+    "start": "2025-10-27",
+    "end": "2026-11-30",
     "recordCount": 400,
     "calendarAgeDays": 0
   },
   "records": [
-    {
-      "date": "2025-10-26",
-      "avgUsdOz": 4110.8248
-    },
     {
       "date": "2025-10-27",
       "avgUsdOz": 4033.7206
@@ -1662,7 +1658,11 @@
     },
     {
       "date": "2026-11-29",
-      "avgUsdOz": 3650
+      "avgUsdOz": 3660.7903
+    },
+    {
+      "date": "2026-11-30",
+      "avgUsdOz": 3703.6405
     }
   ]
 }
