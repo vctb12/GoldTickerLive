@@ -1400,6 +1400,28 @@ def _is_spend_cap_problem(problem):
     )
 
 
+def _response_looks_like_cloudflare_challenge(raw_text):
+    """Detect X API HTML challenge pages that Tweepy surfaces as HTTP 403 Forbidden."""
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        return False
+    sample = raw_text.strip().lower()
+    if not sample.startswith("<!doctype html") and not sample.startswith("<html"):
+        return False
+    markers = (
+        "just a moment",
+        "challenges.cloudflare.com",
+        "__cf_chl",
+        "cdn-cgi/challenge-platform",
+    )
+    return any(marker in sample for marker in markers)
+
+
+def _forbidden_is_cloudflare_challenge(exc):
+    resp = getattr(exc, "response", None)
+    raw_text = getattr(resp, "text", "") if resp is not None else ""
+    return _response_looks_like_cloudflare_challenge(raw_text)
+
+
 def _spend_cap_skip_payload(problem):
     reset_date = problem.get("reset_date") or "unknown"
     print("   SKIP: X API spend cap reached; no post was sent.")
@@ -1449,8 +1471,10 @@ def classify_post_exception(exc, *, post_type, template_used, price, tweet_lengt
     )
 
 
-def post_tweet(text, post_type='hourly'):
+def post_tweet(text, post_type='hourly', max_transient_retries=3):
     """Post the tweet using tweepy (X API v2)."""
+    import time
+
     import tweepy
 
     client = tweepy.Client(
@@ -1460,29 +1484,49 @@ def post_tweet(text, post_type='hourly'):
         access_token_secret=TWITTER_ACCESS_TOKEN_SECRET,
     )
     try:
-        response = client.create_tweet(text=text)
-        # tweepy>=4 returns response.data as a plain dict ({"id": ..., "text": ...}),
-        # so the old hasattr(response.data, "id") was always False and tweet_id
-        # stayed None on every post (breaking run reconciliation). Read the id
-        # defensively: dict access first, then attribute fallback.
-        tweet_id = None
-        data = getattr(response, "data", None)
-        if data is not None:
-            raw_id = data.get("id") if isinstance(data, dict) else getattr(data, "id", None)
-            if raw_id is not None:
-                tweet_id = str(raw_id)
-        if tweet_id:
-            print(f"✅ Tweet posted successfully — X post ID: {tweet_id}")
-        else:
-            print("✅ Tweet posted successfully")
-        return {"posted": True, "id": tweet_id}
+        for attempt in range(1, max_transient_retries + 1):
+            try:
+                response = client.create_tweet(text=text)
+                # tweepy>=4 returns response.data as a plain dict ({"id": ..., "text": ...}),
+                # so the old hasattr(response.data, "id") was always False and tweet_id
+                # stayed None on every post (breaking run reconciliation). Read the id
+                # defensively: dict access first, then attribute fallback.
+                tweet_id = None
+                data = getattr(response, "data", None)
+                if data is not None:
+                    raw_id = data.get("id") if isinstance(data, dict) else getattr(data, "id", None)
+                    if raw_id is not None:
+                        tweet_id = str(raw_id)
+                if tweet_id:
+                    print(f"✅ Tweet posted successfully — X post ID: {tweet_id}")
+                else:
+                    print("✅ Tweet posted successfully")
+                return {"posted": True, "id": tweet_id}
+            except tweepy.errors.Forbidden as exc:
+                if _forbidden_is_cloudflare_challenge(exc) and attempt < max_transient_retries:
+                    wait_time = (2 ** attempt) * 5
+                    print(
+                        "   Cloudflare edge challenge on X API (transient HTML 403)."
+                        f" Retry {attempt}/{max_transient_retries} in {wait_time}s..."
+                    )
+                    time.sleep(wait_time)
+                    continue
+                raise
     except tweepy.errors.Forbidden as exc:
         _log_tweet_error(exc, text, post_type)
         problem = _parse_x_api_problem(exc)
         if _is_spend_cap_problem(problem):
             return _spend_cap_skip_payload(problem)
-        print("   Likely cause: duplicate/near-duplicate content, or automation-rule violation."
-              " Check recent posts from @GoldTickerLive.")
+        if _forbidden_is_cloudflare_challenge(exc):
+            print(
+                "   Likely cause: X API edge returned a Cloudflare challenge page"
+                " instead of JSON (transient; retries exhausted)."
+            )
+        else:
+            print(
+                "   Likely cause: duplicate/near-duplicate content, or automation-rule violation."
+                " Check recent posts from @GoldTickerLive."
+            )
         raise
     except tweepy.errors.Unauthorized as exc:
         _log_tweet_error(exc, text, post_type)
