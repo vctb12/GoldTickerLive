@@ -640,8 +640,57 @@ def test_build_guard_quote_keeps_market_open_stale_blocking():
 
 
 # ── Error-logging tests ───────────────────────────────────────────────────────
+def test_is_cloudflare_edge_challenge_detects_html_challenge():
+    import tweepy
+
+    mock_response = MagicMock()
+    mock_response.text = (
+        '<html><title>Just a moment...</title>'
+        '<script>window._cf_chl_opt = {};</script>'
+        "https://challenges.cloudflare.com"
+        "</html>"
+    )
+    exc = tweepy.errors.Forbidden(response=mock_response)
+    assert pg._is_cloudflare_edge_challenge(exc) is True
+
+    json_response = MagicMock()
+    json_response.text = '{"detail":"This request looks automated"}'
+    json_exc = tweepy.errors.Forbidden(response=json_response)
+    assert pg._is_cloudflare_edge_challenge(json_exc) is False
+
+
+def test_tweet_cloudflare_challenge_retries_then_posts(capsys, monkeypatch):
+    import tweepy
+
+    monkeypatch.setattr(pg, "CLOUDFLARE_EDGE_MAX_ATTEMPTS", 2)
+    monkeypatch.setattr(pg, "CLOUDFLARE_EDGE_BACKOFF_SECONDS", 0)
+    monkeypatch.setattr(pg.time, "sleep", lambda _seconds: None)
+
+    challenge_response = MagicMock()
+    challenge_response.status_code = 403
+    challenge_response.text = "<html>Just a moment... challenges.cloudflare.com</html>"
+    challenge_response.headers = {}
+    challenge_exc = tweepy.errors.Forbidden(response=challenge_response)
+
+    success_response = MagicMock()
+    success_response.data = {"id": "12345", "text": "ok"}
+
+    mock_client = MagicMock()
+    mock_client.create_tweet.side_effect = [challenge_exc, success_response]
+
+    with patch("tweepy.Client", return_value=mock_client):
+        result = pg.post_tweet("test tweet text", post_type="hourly")
+
+    assert result == {"posted": True, "id": "12345"}
+    assert mock_client.create_tweet.call_count == 2
+    out = capsys.readouterr().out
+    assert "Cloudflare edge challenge" in out
+
+
 def test_tweet_403_logs_response_body(capsys, monkeypatch):
     import tweepy
+
+    monkeypatch.setattr(pg, "CLOUDFLARE_EDGE_MAX_ATTEMPTS", 1)
 
     mock_response = MagicMock()
     mock_response.status_code = 403
