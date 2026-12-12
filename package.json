@@ -112,5 +112,11 @@
     "*.{json,md,html}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "minimatch": "11.0.12",
+    "linkinator": {
+      "glob": "15.0.3"
+    }
   }
 }
