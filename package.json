@@ -112,5 +112,8 @@
     "*.{json,md,html}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "glob": "^14.0.6"
   }
 }
