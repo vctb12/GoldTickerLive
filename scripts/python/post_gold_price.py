@@ -25,6 +25,7 @@ import hashlib
 import os
 import sys
 import json
+import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -1400,6 +1401,33 @@ def _is_spend_cap_problem(problem):
     )
 
 
+def _response_text(exc):
+    resp = getattr(exc, "response", None)
+    raw = getattr(resp, "text", "") or ""
+    return raw if isinstance(raw, str) else str(raw)
+
+
+def _is_cloudflare_edge_challenge(exc):
+    """
+    X API traffic is sometimes fronted by Cloudflare bot checks that return
+    HTML (403) instead of JSON problem payloads. Treat as transient for CI runners.
+    """
+    text = _response_text(exc).lower()
+    if not text or text.lstrip().startswith("{"):
+        return False
+    markers = (
+        "just a moment",
+        "challenges.cloudflare.com",
+        "cf_chl_opt",
+        "cdn-cgi/challenge-platform",
+    )
+    return any(marker in text for marker in markers)
+
+
+CLOUDFLARE_EDGE_MAX_ATTEMPTS = int(os.environ.get("X_CLOUDFLARE_MAX_ATTEMPTS", "3"))
+CLOUDFLARE_EDGE_BACKOFF_SECONDS = int(os.environ.get("X_CLOUDFLARE_BACKOFF_SECONDS", "15"))
+
+
 def _spend_cap_skip_payload(problem):
     reset_date = problem.get("reset_date") or "unknown"
     print("   SKIP: X API spend cap reached; no post was sent.")
@@ -1449,6 +1477,20 @@ def classify_post_exception(exc, *, post_type, template_used, price, tweet_lengt
     )
 
 
+def _tweet_response_payload(response):
+    tweet_id = None
+    data = getattr(response, "data", None)
+    if data is not None:
+        raw_id = data.get("id") if isinstance(data, dict) else getattr(data, "id", None)
+        if raw_id is not None:
+            tweet_id = str(raw_id)
+    if tweet_id:
+        print(f"✅ Tweet posted successfully — X post ID: {tweet_id}")
+    else:
+        print("✅ Tweet posted successfully")
+    return {"posted": True, "id": tweet_id}
+
+
 def post_tweet(text, post_type='hourly'):
     """Post the tweet using tweepy (X API v2)."""
     import tweepy
@@ -1459,55 +1501,73 @@ def post_tweet(text, post_type='hourly'):
         access_token=TWITTER_ACCESS_TOKEN,
         access_token_secret=TWITTER_ACCESS_TOKEN_SECRET,
     )
-    try:
-        response = client.create_tweet(text=text)
-        # tweepy>=4 returns response.data as a plain dict ({"id": ..., "text": ...}),
-        # so the old hasattr(response.data, "id") was always False and tweet_id
-        # stayed None on every post (breaking run reconciliation). Read the id
-        # defensively: dict access first, then attribute fallback.
-        tweet_id = None
-        data = getattr(response, "data", None)
-        if data is not None:
-            raw_id = data.get("id") if isinstance(data, dict) else getattr(data, "id", None)
-            if raw_id is not None:
-                tweet_id = str(raw_id)
-        if tweet_id:
-            print(f"✅ Tweet posted successfully — X post ID: {tweet_id}")
-        else:
-            print("✅ Tweet posted successfully")
-        return {"posted": True, "id": tweet_id}
-    except tweepy.errors.Forbidden as exc:
-        _log_tweet_error(exc, text, post_type)
-        problem = _parse_x_api_problem(exc)
-        if _is_spend_cap_problem(problem):
-            return _spend_cap_skip_payload(problem)
-        print("   Likely cause: duplicate/near-duplicate content, or automation-rule violation."
-              " Check recent posts from @GoldTickerLive.")
-        raise
-    except tweepy.errors.Unauthorized as exc:
-        _log_tweet_error(exc, text, post_type)
-        print("   Likely cause: invalid or revoked credentials."
-              " Regenerate tokens in the X Developer Portal.")
-        raise
-    except tweepy.errors.BadRequest as exc:
-        _log_tweet_error(exc, text, post_type)
-        raise
-    except tweepy.errors.TooManyRequests as exc:
-        _log_tweet_error(exc, text, post_type)
-        resp = getattr(exc, 'response', None)
-        retry_after = getattr(resp, 'headers', {}).get('Retry-After') if resp is not None else None
-        if retry_after is not None:
-            print(f"   Retry-After: {retry_after}s")
-        raise
-    except tweepy.errors.HTTPException as exc:
-        _log_tweet_error(exc, text, post_type)
-        problem = _parse_x_api_problem(exc)
-        if _is_spend_cap_problem(problem):
-            return _spend_cap_skip_payload(problem)
-        raise
-    except tweepy.errors.TweepyException as exc:
-        _log_tweet_error(exc, text, post_type)
-        raise
+    max_attempts = max(1, CLOUDFLARE_EDGE_MAX_ATTEMPTS)
+    for attempt in range(1, max_attempts + 1):
+        try:
+            response = client.create_tweet(text=text)
+            return _tweet_response_payload(response)
+        except tweepy.errors.Forbidden as exc:
+            if _is_cloudflare_edge_challenge(exc) and attempt < max_attempts:
+                wait_time = CLOUDFLARE_EDGE_BACKOFF_SECONDS * (2 ** (attempt - 1))
+                print(
+                    "   Cloudflare edge challenge on api.twitter.com "
+                    f"(attempt {attempt}/{max_attempts}). "
+                    f"Retrying in {wait_time}s..."
+                )
+                time.sleep(wait_time)
+                continue
+            _log_tweet_error(exc, text, post_type)
+            problem = _parse_x_api_problem(exc)
+            if _is_spend_cap_problem(problem):
+                return _spend_cap_skip_payload(problem)
+            if _is_cloudflare_edge_challenge(exc):
+                print(
+                    "   Likely cause: transient Cloudflare bot check in front of the X API. "
+                    "Re-run the workflow or wait before posting again."
+                )
+            else:
+                print(
+                    "   Likely cause: duplicate/near-duplicate content, or automation-rule violation."
+                    " Check recent posts from @GoldTickerLive."
+                )
+            raise
+        except tweepy.errors.Unauthorized as exc:
+            _log_tweet_error(exc, text, post_type)
+            print(
+                "   Likely cause: invalid or revoked credentials."
+                " Regenerate tokens in the X Developer Portal."
+            )
+            raise
+        except tweepy.errors.BadRequest as exc:
+            _log_tweet_error(exc, text, post_type)
+            raise
+        except tweepy.errors.TooManyRequests as exc:
+            _log_tweet_error(exc, text, post_type)
+            resp = getattr(exc, "response", None)
+            retry_after = (
+                getattr(resp, "headers", {}).get("Retry-After") if resp is not None else None
+            )
+            if retry_after is not None:
+                print(f"   Retry-After: {retry_after}s")
+            raise
+        except tweepy.errors.HTTPException as exc:
+            if _is_cloudflare_edge_challenge(exc) and attempt < max_attempts:
+                wait_time = CLOUDFLARE_EDGE_BACKOFF_SECONDS * (2 ** (attempt - 1))
+                print(
+                    "   Cloudflare edge challenge on api.twitter.com "
+                    f"(attempt {attempt}/{max_attempts}). "
+                    f"Retrying in {wait_time}s..."
+                )
+                time.sleep(wait_time)
+                continue
+            _log_tweet_error(exc, text, post_type)
+            problem = _parse_x_api_problem(exc)
+            if _is_spend_cap_problem(problem):
+                return _spend_cap_skip_payload(problem)
+            raise
+        except tweepy.errors.TweepyException as exc:
+            _log_tweet_error(exc, text, post_type)
+            raise
 
 
 # ── Main ─────────────────────────────────────────────────────────────────────
