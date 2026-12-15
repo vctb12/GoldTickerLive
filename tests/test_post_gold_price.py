@@ -701,6 +701,64 @@ def test_tweet_403_spend_cap_returns_skip_payload(capsys):
     assert "=== TWEET ERROR ===" in out
 
 
+def test_response_looks_like_cloudflare_challenge():
+    html = (
+        "<!DOCTYPE html><html><head><title>Just a moment...</title></head>"
+        "<body>challenges.cloudflare.com</body></html>"
+    )
+    assert pg._response_looks_like_cloudflare_challenge(html) is True
+    assert pg._response_looks_like_cloudflare_challenge('{"detail":"forbidden"}') is False
+
+
+def test_tweet_403_cloudflare_challenge_retries_then_posts(monkeypatch):
+    import tweepy
+
+    cf_html = (
+        "<!DOCTYPE html><html><head><title>Just a moment...</title></head>"
+        "<body>cdn-cgi/challenge-platform</body></html>"
+    )
+    cf_response = MagicMock(status_code=403, text=cf_html, headers={})
+    cf_exc = tweepy.errors.Forbidden(response=cf_response)
+
+    ok_response = MagicMock(data={"id": "1234567890"})
+
+    mock_client = MagicMock()
+    mock_client.create_tweet.side_effect = [cf_exc, ok_response]
+
+    sleep_mock = MagicMock()
+
+    with patch("tweepy.Client", return_value=mock_client), patch("time.sleep", sleep_mock):
+        result = pg.post_tweet("test tweet text", post_type="hourly", max_transient_retries=3)
+
+    assert result == {"posted": True, "id": "1234567890"}
+    assert mock_client.create_tweet.call_count == 2
+    sleep_mock.assert_called_once_with(10)
+
+
+def test_tweet_403_cloudflare_challenge_exhausted_retries(capsys, monkeypatch):
+    import tweepy
+
+    cf_html = "<!DOCTYPE html><html><title>Just a moment...</title></html>"
+    mock_response = MagicMock(status_code=403, text=cf_html, headers={})
+    exc = tweepy.errors.Forbidden(response=mock_response)
+
+    mock_client = MagicMock()
+    mock_client.create_tweet.side_effect = exc
+
+    with patch("tweepy.Client", return_value=mock_client), patch("time.sleep"):
+        try:
+            pg.post_tweet("test tweet text", post_type="hourly", max_transient_retries=2)
+        except tweepy.errors.Forbidden:
+            pass
+        else:
+            raise AssertionError("Expected Forbidden after retries exhausted")
+
+    out = capsys.readouterr().out
+    assert "Cloudflare edge challenge" in out
+    assert mock_client.create_tweet.call_count == 2
+    assert "Likely cause: X API edge returned a Cloudflare challenge page" in out
+
+
 def test_tweet_402_credits_depleted_returns_skip_payload(capsys):
     import tweepy
 
