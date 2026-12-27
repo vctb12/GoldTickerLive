@@ -8,13 +8,13 @@
   "currency": "USD",
   "groupBy": "day",
   "aggregation": "daily-average",
-  "retrievedAt": "2026-12-26T02:48:05.166Z",
-  "generatedAt": "2026-12-26T02:48:05.166Z",
+  "retrievedAt": "2026-12-27T02:48:06.211Z",
+  "generatedAt": "2026-12-27T02:48:06.211Z",
   "request": {
-    "startTimestamp": 1763769600,
-    "endTimestamp": 1798329599,
-    "startDate": "2025-11-22",
-    "endDate": "2026-12-26",
+    "startTimestamp": 1763856000,
+    "endTimestamp": 1798415999,
+    "startDate": "2025-11-23",
+    "endDate": "2026-12-27",
     "timestampUnit": "seconds"
   },
   "providerResponseRecordCount": 400,
@@ -31,13 +31,13 @@
     "implausible_price": 0,
     "invalid_row": 0
   },
-  "rawResponseSha256": "fb35d257799ae9bc0584adac011af26a127021512e5ffe916c80002345e8015e",
-  "normalizedRecordsSha256": "60627cc045168dc5eab9e8286ad96006a11c265077554fe4cec5519747e6a739",
+  "rawResponseSha256": "e400c2b38e41adb1bda9cbe0b929466902cb75c1543c7942bdf8af63771da96b",
+  "normalizedRecordsSha256": "b2716a03320f5415b40fe1b44812962a8d71bf4dae4af7814455bde62fda4a52",
   "workflow": {
     "repository": "vctb12/GoldTickerLive",
-    "runId": "51886076933",
+    "runId": "52046457806",
     "runAttempt": "1",
-    "commitSha": "04a7c352f53996920203a9f91546afeaa4676056",
+    "commitSha": "7a8012d2fea4328bd37d1b6c2a3ed40eb6c07231",
     "ref": "refs/heads/main"
   },
   "normalizerVersion": "1.1.0",
@@ -58,16 +58,12 @@
     }
   },
   "coverage": {
-    "start": "2025-11-22",
-    "end": "2026-12-26",
+    "start": "2025-11-23",
+    "end": "2026-12-27",
     "recordCount": 400,
     "calendarAgeDays": 0
   },
   "records": [
-    {
-      "date": "2025-11-22",
-      "avgUsdOz": 4066.2
-    },
     {
       "date": "2025-11-23",
       "avgUsdOz": 4066.4793
@@ -1662,6 +1658,10 @@
     },
     {
       "date": "2026-12-26",
+      "avgUsdOz": 3637.0077
+    },
+    {
+      "date": "2026-12-27",
       "avgUsdOz": 3636.99
     }
   ]
