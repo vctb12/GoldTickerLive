@@ -8,13 +8,13 @@
   "currency": "USD",
   "groupBy": "day",
   "aggregation": "daily-average",
-  "retrievedAt": "2026-12-27T02:48:06.211Z",
-  "generatedAt": "2026-12-27T02:48:06.211Z",
+  "retrievedAt": "2026-12-28T02:48:39.373Z",
+  "generatedAt": "2026-12-28T02:48:39.373Z",
   "request": {
-    "startTimestamp": 1763856000,
-    "endTimestamp": 1798415999,
-    "startDate": "2025-11-23",
-    "endDate": "2026-12-27",
+    "startTimestamp": 1763942400,
+    "endTimestamp": 1798502399,
+    "startDate": "2025-11-24",
+    "endDate": "2026-12-28",
     "timestampUnit": "seconds"
   },
   "providerResponseRecordCount": 400,
@@ -31,13 +31,13 @@
     "implausible_price": 0,
     "invalid_row": 0
   },
-  "rawResponseSha256": "e400c2b38e41adb1bda9cbe0b929466902cb75c1543c7942bdf8af63771da96b",
-  "normalizedRecordsSha256": "b2716a03320f5415b40fe1b44812962a8d71bf4dae4af7814455bde62fda4a52",
+  "rawResponseSha256": "8202d71eac44765ff2f2210646844e1d7fa87bcd4b56b9f0254d520840646533",
+  "normalizedRecordsSha256": "f1c3542d7c7fbfcfe9116645bae551ecf77eb37027ed49e6aecb0b70c4628009",
   "workflow": {
     "repository": "vctb12/GoldTickerLive",
-    "runId": "52046457806",
+    "runId": "52212085555",
     "runAttempt": "1",
-    "commitSha": "7a8012d2fea4328bd37d1b6c2a3ed40eb6c07231",
+    "commitSha": "2f0eec918b3cbba9d5d199d352fe4ae23e794896",
     "ref": "refs/heads/main"
   },
   "normalizerVersion": "1.1.0",
@@ -47,9 +47,9 @@
     "maxMonotonicUp": 13,
     "maxMonotonicDown": 8,
     "maxRepeatedDelta": 1,
-    "dailyReturnStdDev": 55.2573,
+    "dailyReturnStdDev": 55.2566,
     "uniqueValueRatio": 0.9975,
-    "weekendRecordCount": 115,
+    "weekendRecordCount": 114,
     "maxAbsoluteDailyReturn": 386.7211,
     "minAbsoluteNonZeroDailyReturn": 0.0072,
     "dominantDecimalSuffix": {
@@ -58,16 +58,12 @@
     }
   },
   "coverage": {
-    "start": "2025-11-23",
-    "end": "2026-12-27",
+    "start": "2025-11-24",
+    "end": "2026-12-28",
     "recordCount": 400,
     "calendarAgeDays": 0
   },
   "records": [
-    {
-      "date": "2025-11-23",
-      "avgUsdOz": 4066.4793
-    },
     {
       "date": "2025-11-24",
       "avgUsdOz": 4082.5395
@@ -1662,7 +1658,11 @@
     },
     {
       "date": "2026-12-27",
-      "avgUsdOz": 3636.99
+      "avgUsdOz": 3636.7307
+    },
+    {
+      "date": "2026-12-28",
+      "avgUsdOz": 3619.2681
     }
   ]
 }
