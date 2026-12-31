@@ -5,14 +5,14 @@
   "source_type": "spot_reference",
   "raw_symbol": "XAU",
   "quote_currency": "USD",
-  "xau_usd_per_oz": 3585.01,
-  "usd_per_gram_24k": 115.260748,
-  "aed_per_gram_24k": 423.2951,
+  "xau_usd_per_oz": 3589.53,
+  "usd_per_gram_24k": 115.40607,
+  "aed_per_gram_24k": 423.8288,
   "aed_peg": 3.6725,
-  "timestamp_utc": "2026-12-31T15:05:27Z",
+  "timestamp_utc": "2026-12-31T15:06:27Z",
   "timestamp_source": "provider",
-  "fetched_at_utc": "2026-12-31T15:05:47Z",
-  "freshness_seconds": 20,
+  "fetched_at_utc": "2026-12-31T15:06:41Z",
+  "freshness_seconds": 14,
   "max_freshness_seconds": 900,
   "is_fresh": true,
   "is_fallback": false,
@@ -23,153 +23,21 @@
   "raw_provider_confidence": null,
   "notes": "gold-api.com spot/reference price. Monitored with provider fallback.",
   "source": "gold_api_com",
-  "source_updated_at_gmt": "31-12-2026 03:05:27 pm",
+  "source_updated_at_gmt": "31-12-2026 03:06:27 pm",
   "gold": {
-    "ounce_usd": 3585.01,
-    "ounce_aed": 13165.95,
-    "gram_aed": 423.3,
+    "ounce_usd": 3589.53,
+    "ounce_aed": 13182.55,
+    "gram_aed": 423.83,
     "day_low_usd": null,
     "day_high_usd": null,
-    "ask_usd": 3585.01,
-    "bid_usd": 3585.01
+    "ask_usd": 3589.53,
+    "bid_usd": 3589.53
   },
   "karats_aed_per_gram": {
-    "24k": 423.3,
-    "22k": 388.02,
-    "21k": 370.38,
-    "18k": 317.47
+    "24k": 423.83,
+    "22k": 388.51,
+    "21k": 370.85,
+    "18k": 317.87
   },
-  "status": "ok",
-  "selection_method": "single_provider",
-  "consensus": {
-    "method": "single_provider",
-    "median": 3585.01,
-    "mad": 0.0,
-    "inlier_count": 1,
-    "candidate_count": 1,
-    "outliers": []
-  },
-  "provider_diagnostics": [
-    {
-      "provider": "gold_api_com",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "success",
-      "valid": true,
-      "http_status": 200,
-      "response_time_ms": 284,
-      "provider_timestamp": "2026-12-31T15:05:27Z",
-      "normalized_price": 3585.01,
-      "reason": "fresh"
-    },
-    {
-      "provider": "goldapi_io",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 403,
-      "response_time_ms": 213,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "auth_error"
-    },
-    {
-      "provider": "twelvedata_xauusd",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "provider_disabled"
-    },
-    {
-      "provider": "fmp_gcusd",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "provider_disabled"
-    },
-    {
-      "provider": "goldpricez",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 200,
-      "response_time_ms": 256,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_price"
-    },
-    {
-      "provider": "finnhub_oanda",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 403,
-      "response_time_ms": 110,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "plan_gated"
-    },
-    {
-      "provider": "metal_sentinel",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 200,
-      "response_time_ms": 503,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_price"
-    },
-    {
-      "provider": "metals_dev",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    },
-    {
-      "provider": "metalpriceapi_xau",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    },
-    {
-      "provider": "metals_api_xau",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    },
-    {
-      "provider": "alpha_vantage_gold",
-      "requested_at_utc": "2026-12-31T15:05:47Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    }
-  ]
+  "status": "ok"
 }
