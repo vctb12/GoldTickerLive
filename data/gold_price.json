@@ -9,21 +9,21 @@
   "usd_per_gram_24k": 115.023472,
   "aed_per_gram_24k": 422.4237,
   "aed_peg": 3.6725,
-  "timestamp_utc": "2027-01-01T16:05:30Z",
+  "timestamp_utc": "2027-01-01T16:05:59Z",
   "timestamp_source": "provider",
-  "fetched_at_utc": "2027-01-01T16:05:38Z",
-  "freshness_seconds": 8,
+  "fetched_at_utc": "2027-01-01T16:06:22Z",
+  "freshness_seconds": 23,
   "max_freshness_seconds": 900,
   "is_fresh": true,
   "is_fallback": false,
   "bid": null,
   "ask": null,
   "spread": null,
-  "provider_response_time_ms": 552,
+  "provider_response_time_ms": 413,
   "raw_provider_confidence": null,
   "notes": "gold-api.com spot/reference price. Monitored with provider fallback.",
   "source": "gold_api_com",
-  "source_updated_at_gmt": "01-01-2027 04:05:30 pm",
+  "source_updated_at_gmt": "01-01-2027 04:05:59 pm",
   "gold": {
     "ounce_usd": 3577.63,
     "ounce_aed": 13138.85,
@@ -39,137 +39,5 @@
     "21k": 369.62,
     "18k": 316.82
   },
-  "status": "ok",
-  "selection_method": "median_consensus",
-  "consensus": {
-    "method": "median_consensus",
-    "median": 3574.9999,
-    "mad": 2.63,
-    "inlier_count": 2,
-    "candidate_count": 2,
-    "outliers": []
-  },
-  "provider_diagnostics": [
-    {
-      "provider": "gold_api_com",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "success",
-      "valid": true,
-      "http_status": 200,
-      "response_time_ms": 552,
-      "provider_timestamp": "2027-01-01T16:05:30Z",
-      "normalized_price": 3577.6299,
-      "reason": "fresh"
-    },
-    {
-      "provider": "goldapi_io",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "success",
-      "valid": true,
-      "http_status": 200,
-      "response_time_ms": 409,
-      "provider_timestamp": "2027-01-01T16:04:50Z",
-      "normalized_price": 3572.37,
-      "reason": "fresh"
-    },
-    {
-      "provider": "twelvedata_xauusd",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "provider_disabled"
-    },
-    {
-      "provider": "fmp_gcusd",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "provider_disabled"
-    },
-    {
-      "provider": "goldpricez",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 200,
-      "response_time_ms": 203,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_price"
-    },
-    {
-      "provider": "finnhub_oanda",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 403,
-      "response_time_ms": 247,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "plan_gated"
-    },
-    {
-      "provider": "metal_sentinel",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": 200,
-      "response_time_ms": 500,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_price"
-    },
-    {
-      "provider": "metals_dev",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    },
-    {
-      "provider": "metalpriceapi_xau",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    },
-    {
-      "provider": "metals_api_xau",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    },
-    {
-      "provider": "alpha_vantage_gold",
-      "requested_at_utc": "2027-01-01T16:05:38Z",
-      "status": "error",
-      "valid": false,
-      "http_status": null,
-      "response_time_ms": null,
-      "provider_timestamp": null,
-      "normalized_price": null,
-      "reason": "missing_api_key"
-    }
-  ]
+  "status": "ok"
 }
