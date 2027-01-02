@@ -6,20 +6,45 @@ const fs = require('node:fs/promises');
 
 const ISSUE_TITLE = '[P0] Production gold price health degraded';
 const API_ROOT = 'https://api.github.com';
+const MAX_GITHUB_ATTEMPTS = 4;
+const GITHUB_RETRY_DELAY_MS = 1000;
 
-function githubRequest(path, options = {}) {
+function isRetryableGithubStatus(status) {
+  return status === 429 || status === 500 || status === 502 || status === 503;
+}
+
+async function githubRequest(
+  path,
+  options = {},
+  { fetchImpl = fetch, maxAttempts = MAX_GITHUB_ATTEMPTS } = {}
+) {
   const token = process.env.GITHUB_TOKEN;
   if (!token) throw new Error('GITHUB_TOKEN is required');
-  return fetch(`${API_ROOT}${path}`, {
-    ...options,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-  });
+  let lastResponse;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    lastResponse = await fetchImpl(`${API_ROOT}${path}`, {
+      ...options,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+    });
+    if (
+      lastResponse.ok ||
+      !isRetryableGithubStatus(lastResponse.status) ||
+      attempt === maxAttempts
+    ) {
+      return lastResponse;
+    }
+    console.warn(
+      `GitHub API HTTP ${lastResponse.status} for ${path}; retrying (${attempt}/${maxAttempts})`
+    );
+    await new Promise((resolve) => setTimeout(resolve, GITHUB_RETRY_DELAY_MS * attempt));
+  }
+  return lastResponse;
 }
 
 async function readReport() {
@@ -105,4 +130,10 @@ if (require.main === module)
     process.exitCode = 1;
   });
 
-module.exports = { ISSUE_TITLE, fingerprint };
+module.exports = {
+  ISSUE_TITLE,
+  fingerprint,
+  githubRequest,
+  isRetryableGithubStatus,
+  MAX_GITHUB_ATTEMPTS,
+};
